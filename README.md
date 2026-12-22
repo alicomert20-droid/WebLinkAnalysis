@@ -1,7 +1,8 @@
-# Web Link Analysis (Proje 4.3)
+# Web Arama ve Bağlantı Analizi (PageRank & HITS) – Proje 4.3
+
+Web sayfaları arasındaki bağlantı yapısından sayfaların popülerlik (PageRank), merkez (hub) ve otorite (authority) değerlerini hesaplayan PageRank ve HITS algoritmalarını Python ile yazdım. Rastgele oluşturulan bir web grafiği üzerinde Spider Trap ve Dead End durumlarının PageRank'i nasıl bozduğunu, teleportation'ın bunu nasıl çözdüğünü ve sönümleme faktörünün (α = 0.50, 0.85, 0.99) yakınsama hızına etkisini inceledim. Sonuçları denemek için Streamlit ile bir simülatör de hazırladım.
 
 Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği dersi proje ödevi.
-PageRank ve HITS algoritmalarını Python ile yazıp rastgele bir web grafiği üzerinde Spider Trap, Dead End ve sönümleme faktörü (α) deneyleri yaptım.
 
 | Öğrenci No | Ad Soyad |
 |---|---|
@@ -9,73 +10,91 @@ PageRank ve HITS algoritmalarını Python ile yazıp rastgele bir web grafiği �
 
 Proje raporu: [report/Proje_Raporu.pdf](report/Proje_Raporu.pdf) (Word: [report/Proje_Raporu.docx](report/Proje_Raporu.docx))
 
-## Gereksinimler
+## Ön Koşullar
 
-- Python 3.10 veya üstü (3.12 ve 3.15 ile denendi)
-- Harici sistem kütüphanesi, veri indirme ya da ortam değişkeni gerekmiyor. Veri seti kod içinde rastgele (sabit seed ile) üretiliyor.
-- Python paketleri `requirements.txt` içinde: numpy, scipy, matplotlib, networkx, streamlit, pytest
+- **Python:** `3.10` veya üzeri
+- **Git:** Depoyu klonlamak için kurulu olmalıdır
+- **Ek Sistem Bağımlılıkları:** Yok
 
 ## Kurulum
 
-```bash
-git clone https://github.com/alicomert20-droid/WebLinkAnalysis.git
-cd WebLinkAnalysis
-```
+1. Depoyu klonlayın ve proje dizinine girin:
+   ```bash
+   git clone https://github.com/alicomert20-droid/WebLinkAnalysis.git
+   cd WebLinkAnalysis
+   ```
 
-Sanal ortamı oluşturup bağımlılıkları kurun.
+2. Sanal ortam oluşturun ve aktifleştirin:
+   ```bash
+   python -m venv .venv
+   ```
+   - **Linux / macOS:**
+     ```bash
+     source .venv/bin/activate
+     ```
+   - **Windows (PowerShell):**
+     ```bash
+     .venv\Scripts\Activate.ps1
+     ```
+     PowerShell izin vermezse önce `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` çalıştırın.
 
-Windows (PowerShell):
+3. Gerekli Python paketlerini yükleyin:
+   ```bash
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+4. Ortam değişkenleri: **Gerekmez.** Proje API anahtarı veya `.env` dosyası kullanmaz.
 
-PowerShell sanal ortamı açmaya izin vermezse önce `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` çalıştırın.
+## Veri ve Model Hazırlığı
 
-Linux / macOS:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+**Gerekmez.** Dışarıdan veri seti veya model indirilmez. Web grafiği kod içinde sabit bir seed (42) ile rastgele üretilir, bu yüzden her çalıştırmada aynı sonuçlar elde edilir.
 
 ## Çalıştırma
 
-Aşağıdaki komutlar proje klasöründe, sanal ortam açıkken çalıştırılır.
+Aşağıdaki komutlar proje dizininde, sanal ortam aktifken çalıştırılır.
 
-**1. Deneyler (ana komut):**
+**Deneyler (ana betik):**
 
 ```bash
 python main.py
 ```
 
-Tüm deneyleri çalıştırır, sonuçları ekrana yazar ve grafik/tabloları `results/` klasörüne kaydeder (birkaç saniye sürer).
+Beklenen çıktı:
+- Konsolda networkx ile doğrulama farkları (~1e-12), Spider Trap, Dead End, α yakınsama ve HITS sonuçları yazdırılır.
+- Grafikler (`.png`) ve tablolar (`.csv`) `results/` klasörüne kaydedilir. Çalıştırma birkaç saniye sürer.
 
-**2. Simülatör (arayüz):**
+**Simülatör (arayüz):**
 
 ```bash
 streamlit run app.py
 ```
 
-Tarayıcıda `http://localhost:8501` adresi açılır. Sol menüden sayfa sayısı, α, Spider Trap ve Dead End ayarları değiştirilebilir.
+Beklenen çıktı: Tarayıcıda `http://localhost:8501` adresi açılır. Sol menüden sayfa sayısı, α, Spider Trap ve Dead End ayarları değiştirilerek PageRank, HITS ve yakınsama sonuçları görülür. Kapatmak için terminalde `Ctrl+C`.
 
-**3. Testler:**
+**Testler:**
 
 ```bash
 python -m pytest -q
 ```
 
-## Dosyalar
+Beklenen çıktı: tüm testlerin geçtiğini gösteren `26 passed`.
 
-- `main.py`: deneyleri çalıştıran ana dosya
-- `app.py`: Streamlit simülatörü
-- `src/graph.py`: rastgele graf oluşturma, Spider Trap ve Dead End ekleme
-- `src/pagerank.py`: PageRank ve teleportation
-- `src/hits.py`: HITS (hub / authority)
-- `src/experiments.py`: deneyler ve grafikler
-- `tests/`: testler
-- `results/`: deneylerin grafik ve tabloları
-- `report/`: proje raporu (PDF ve Word)
+## Proje Yapısı
+
+```text
+WebLinkAnalysis/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── main.py              # ana betik: tüm deneyleri çalıştırır
+├── app.py               # Streamlit simülatörü
+├── src/
+│   ├── graph.py         # rastgele graf, Spider Trap ve Dead End ekleme
+│   ├── pagerank.py      # PageRank ve teleportation
+│   ├── hits.py          # HITS (hub / authority)
+│   └── experiments.py   # deneyler ve grafikler
+├── tests/               # pytest testleri
+├── results/             # deneylerin grafik ve tabloları
+└── report/              # proje raporu (PDF ve Word)
+```
