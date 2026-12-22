@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -268,6 +269,10 @@ def experiment_hits(out_dir: Path = RESULTS_DIR, top_k: int = 10) -> list[list]:
 
 
 def run_all(out_dir: Path = RESULTS_DIR) -> None:
+    # Türkçe karakterler, çıktı dosyaya yönlendirildiğinde (ör. İngilizce Windows'ta
+    # cp1252) hata vermesin diye çıktıyı UTF-8 yaz.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     out_dir.mkdir(parents=True, exist_ok=True)
     print("== networkx doğrulaması ==")
     for k, v in validate_against_networkx().items():
