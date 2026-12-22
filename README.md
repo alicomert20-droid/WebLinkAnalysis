@@ -7,7 +7,7 @@ PageRank ve HITS algoritmalarını Python ile yazıp rastgele bir web grafiği �
 |---|---|
 | 21YÖBİ1042 | Ali Cömert |
 
-Proje raporu: [report/Proje_Raporu.docx](report/Proje_Raporu.docx)
+Proje raporu: [report/Proje_Raporu.pdf](report/Proje_Raporu.pdf) (Word: [report/Proje_Raporu.docx](report/Proje_Raporu.docx))
 
 ## Gereksinimler
 
@@ -78,4 +78,4 @@ python -m pytest -q
 - `src/experiments.py`: deneyler ve grafikler
 - `tests/`: testler
 - `results/`: deneylerin grafik ve tabloları
-- `report/Proje_Raporu.docx`: proje raporu
+- `report/`: proje raporu (PDF ve Word)
